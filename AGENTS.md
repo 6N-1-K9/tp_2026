@@ -10,7 +10,7 @@
 
 | Лаба | Тема | Методичка | Статус |
 |------|------|-----------|--------|
-| 2 | MVC-фреймворк (Django) + модульные тесты | `docs/ТП_Лаб_2_MVC_TravisCI_Heroku.pdf` | **в работе** |
+| 2 | MVC-фреймворк (Django) + модульные тесты | `docs/ТП_Лаб_2_MVC_TravisCI_Heroku.pdf` | **готова** (2026-12-11): магазин смартфонов, 43 теста зелёные, ветки lab2-base/discounts/tests слиты в main, запушено |
 | 3 | Осмысленные полезные тесты **pytest** | нет (устные указания преподавателя) | не начата |
 | 4 | NumPy / Pandas / Matplotlib (data analysis) | `docs/ТП_Лаб_4_Data_Analysis.pdf` (это методичка 2021 №3, в 2026 — №4), `docs/lab4_TP_NumPy_Tasks.pdf`, `docs/lab4_TP_Pandas_Tasks.ipynb` | не начата |
 
