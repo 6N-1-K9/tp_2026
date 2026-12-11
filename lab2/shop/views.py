@@ -143,7 +143,9 @@ def checkout(request):
     })
 
 
+@login_required
 def purchase_list(request):
+    """Список заказов текущего покупателя (доступ только после входа)."""
     purchases = Purchase.objects.filter(customer=request.user).order_by('-created_at')
     return render(request, 'shop/purchase_list.html', {'purchases': purchases})
 
