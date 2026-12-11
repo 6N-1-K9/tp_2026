@@ -1,0 +1,21 @@
+{% extends 'shop/base.html' %}
+{% block content %}
+<h1>Оформление заказа</h1>
+<table border="1">
+    <tr>
+        <th>Товар</th><th>Кол-во</th><th>Цена за шт.</th><th>Сумма</th>
+    </tr>
+    {% for key, product, qty, price, line_total in lines %}
+    <tr>
+        <td>{{ product }}</td>
+        <td>{{ qty }}</td>
+        <td>{{ price }} руб.</td>
+        <td>{{ line_total }} руб.</td>
+    </tr>
+    {% endfor %}
+</table>
+<p><strong>Итого: {{ total }} руб.</strong></p>
+<form method="post">{% csrf_token %}
+    <button type="submit">Подтвердить заказ</button>
+</form>
+{% endblock %}

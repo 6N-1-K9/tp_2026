@@ -1,0 +1,20 @@
+{% extends 'shop/base.html' %}
+{% block content %}
+<h1>{{ purchase }}</h1>
+<p>Покупатель: {{ purchase.customer }}</p>
+<p>Дата оформления: {{ purchase.created_at }}</p>
+<table border="1">
+    <tr>
+        <th>Товар</th><th>Кол-во</th><th>Цена за шт.</th><th>Сумма</th>
+    </tr>
+    {% for item in purchase.items.all %}
+    <tr>
+        <td>{{ item }}</td>
+        <td>{{ item.quantity }}</td>
+        <td>{{ item.unit_price }} руб.</td>
+        <td>{{ item.quantity }} × {{ item.unit_price }} = руб.</td>
+    </tr>
+    {% endfor %}
+</table>
+<p><strong>Итого к оплате: {{ purchase.total }} руб.</strong></p>
+{% endblock %}

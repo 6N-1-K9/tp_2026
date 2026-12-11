@@ -1,0 +1,128 @@
+# Демонстрационные данные магазина смартфонов.
+# Загрузка: python manage.py loaddata products.yaml
+- model: shop.phone
+  pk: 1
+  fields:
+    brand: Google
+    model: Pixel 10
+    ram_gb: 12
+    storage_gb: 128
+    release_year: 2025
+    price: 79990.00
+- model: shop.phone
+  pk: 2
+  fields:
+    brand: Google
+    model: Pixel 10 Pro
+    ram_gb: 16
+    storage_gb: 256
+    release_year: 2025
+    price: 99990.00
+- model: shop.phone
+  pk: 3
+  fields:
+    brand: Google
+    model: Pixel 8
+    ram_gb: 8
+    storage_gb: 128
+    release_year: 2023
+    price: 44990.00
+- model: shop.phone
+  pk: 4
+  fields:
+    brand: Samsung
+    model: Galaxy S26
+    ram_gb: 12
+    storage_gb: 256
+    release_year: 2026
+    price: 89990.00
+- model: shop.phone
+  pk: 5
+  fields:
+    brand: Samsung
+    model: Galaxy A56
+    ram_gb: 8
+    storage_gb: 128
+    release_year: 2025
+    price: 34990.00
+- model: shop.phone
+  pk: 6
+  fields:
+    brand: Samsung
+    model: Galaxy S23
+    ram_gb: 8
+    storage_gb: 256
+    release_year: 2023
+    price: 49990.00
+- model: shop.phone
+  pk: 7
+  fields:
+    brand: Apple
+    model: iPhone 17
+    ram_gb: 8
+    storage_gb: 128
+    release_year: 2025
+    price: 89990.00
+- model: shop.phone
+  pk: 8
+  fields:
+    brand: Apple
+    model: iPhone 13
+    ram_gb: 4
+    storage_gb: 128
+    release_year: 2021
+    price: 39990.00
+- model: shop.phone
+  pk: 9
+  fields:
+    brand: Nothing
+    model: Phone (3a)
+    ram_gb: 12
+    storage_gb: 256
+    release_year: 2025
+    price: 39990.00
+- model: shop.phone
+  pk: 10
+  fields:
+    brand: Xiaomi
+    model: 15
+    ram_gb: 12
+    storage_gb: 256
+    release_year: 2025
+    price: 64990.00
+- model: shop.accessory
+  pk: 1
+  fields:
+    name: Силиконовый чехол для Pixel 10
+    type: Чехол
+    price: 1490.00
+- model: shop.accessory
+  pk: 2
+  fields:
+    name: Чехол-книжка для Galaxy S26
+    type: Чехол
+    price: 2490.00
+- model: shop.accessory
+  pk: 3
+  fields:
+    name: Защитное стекло для iPhone 17
+    type: Защитное стекло
+    price: 990.00
+- model: shop.accessory
+  pk: 4
+  fields:
+    name: Зарядное устройство 45W
+    type: Блок питания
+    price: 2990.00
+- model: shop.accessory
+  pk: 5
+  fields:
+    name: Кабель USB-C — USB-C, 1 м
+    type: Кабель
+    price: 790.00
+- model: shop.accessory
+  pk: 6
+  fields:
+    name: Наушники Nothing Ear (3)
+    type: Наушники
+    price: 12990.00
