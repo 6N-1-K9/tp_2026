@@ -5,16 +5,19 @@
 <p>Дата оформления: {{ purchase.created_at }}</p>
 <table border="1">
     <tr>
-        <th>Товар</th><th>Кол-во</th><th>Цена за шт.</th><th>Сумма</th>
+        <th>Товар</th><th>Кол-во</th><th>Цена в каталоге</th><th>Цена за шт. (со скидкой)</th><th>Сумма</th><th>Скидка</th>
     </tr>
-    {% for item in purchase.items.all %}
+    {% for row in rows %}
     <tr>
-        <td>{{ item }}</td>
-        <td>{{ item.quantity }}</td>
-        <td>{{ item.unit_price }} руб.</td>
-        <td>{{ item.quantity }} × {{ item.unit_price }} = руб.</td>
+        <td>{{ row.item }}</td>
+        <td>{{ row.item.quantity }}</td>
+        <td>{{ row.catalog_price }} руб.</td>
+        <td>{{ row.item.unit_price }} руб.</td>
+        <td>{{ row.line_total }} руб.</td>
+        <td>{{ row.note }}</td>
     </tr>
     {% endfor %}
 </table>
+{% if birthday %}<p>Учтена скидка за день рождения −5% на весь заказ.</p>{% endif %}
 <p><strong>Итого к оплате: {{ purchase.total }} руб.</strong></p>
 {% endblock %}

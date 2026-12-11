@@ -19,3 +19,13 @@ class SignUpForm(UserCreationForm):
     class Meta(UserCreationForm.Meta):
         model = Customer
         fields = ('username', 'phone', 'birth_date')
+
+
+class CheckoutForm(forms.Form):
+    """Форма оформления заказа: выбор аксессуара, на который распространяется
+    скидка 10% «аксессуар при покупке телефона» (варианты подставляет view)."""
+    discounted_accessory = forms.ChoiceField(
+        label='Аксессуар со скидкой 10% (при покупке смартфона)',
+        required=False,
+        widget=forms.RadioSelect,
+    )

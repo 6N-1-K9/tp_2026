@@ -1,12 +1,15 @@
 """Представления магазина (в MVC Django это контроллеры: принимают запрос,
 готовят данные и отдают шаблон)."""
+from datetime import date
+
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 
-from .forms import SignUpForm
+from .forms import CheckoutForm, SignUpForm
 from .models import Accessory, Phone, Purchase, PurchaseItem
+from .services.pricing import accessory_price, is_birthday, order_total, phone_price
 
 
 # --- Каталог ---------------------------------------------------------------
@@ -32,14 +35,18 @@ def _product_by_key(kind, pk):
     raise Http404('Неизвестный тип товара')
 
 
-def _cart_lines(cart):
+def _cart_lines(cart, today):
     """Разворачивает корзину-словарь в строки для шаблона:
-    (ключ, товар, количество, цена за штуку, сумма по строке)."""
+    (ключ, товар, количество, цена за штуку, сумма по строке).
+    Цена телефона уже со скидкой «старый флагман» (см. services/pricing.py)."""
     lines = []
     for key, qty in cart.items():
         kind, pk = key.split(':')
         product = _product_by_key(kind, pk)
-        price = product.price
+        if isinstance(product, Phone):
+            price = phone_price(product, today)
+        else:
+            price = product.price
         lines.append((key, product, qty, price, qty * price))
     return lines
 
@@ -61,8 +68,9 @@ def cart_remove(request, key):
 
 
 def cart_detail(request):
-    lines = _cart_lines(request.session.get('cart', {}))
-    total = sum(line[4] for line in lines)
+    today = date.today()
+    lines = _cart_lines(request.session.get('cart', {}), today)
+    total = order_total([(line[2], line[3]) for line in lines])
     return render(request, 'shop/cart.html', {'lines': lines, 'total': total})
 
 
@@ -70,28 +78,64 @@ def cart_detail(request):
 
 @login_required
 def checkout(request):
-    """Оформление корзины: создаём Purchase + PurchaseItem, очищаем корзину."""
+    """Оформление корзины в заказ.
+
+    Правила скидок (см. shop/services/pricing.py):
+    1. −20% на смартфоны, вышедшие 2+ года назад — в цене позиции;
+    2. −10% на один аксессуар (выбирает покупатель) — если в корзине есть смартфон;
+    3. −5% на весь заказ в день рождения покупателя.
+    Сначала применяются позиционные скидки, затем — скидка за день рождения.
+    """
     cart = request.session.get('cart', {})
     if not cart:
         return redirect('cart_detail')
-    lines = _cart_lines(cart)
+    today = date.today()
+    lines = _cart_lines(cart, today)
+    has_phone = any(isinstance(line[1], Phone) for line in lines)
+    accessory_choices = [
+        (line[0], f'{line[1].name} — {line[3]} руб.')
+        for line in lines if isinstance(line[1], Accessory)
+    ]
+
     if request.method == 'POST':
-        purchase = Purchase.objects.create(customer=request.user, total=0)
-        for key, product, qty, price, _ in lines:
-            is_phone = isinstance(product, Phone)
-            PurchaseItem.objects.create(
-                purchase=purchase,
-                phone=product if is_phone else None,
-                accessory=product if not is_phone else None,
-                quantity=qty,
-                unit_price=price,
+        form = CheckoutForm(request.POST)
+        form.fields['discounted_accessory'].choices = accessory_choices
+        if form.is_valid():
+            discounted_key = form.cleaned_data['discounted_accessory'] or None
+            purchase = Purchase.objects.create(customer=request.user, total=0)
+            for key, product, qty, _price, _line_total in lines:
+                is_phone = isinstance(product, Phone)
+                if is_phone:
+                    unit_price = phone_price(product, today)
+                else:
+                    unit_price = accessory_price(product, discounted=(key == discounted_key))
+                PurchaseItem.objects.create(
+                    purchase=purchase,
+                    phone=product if is_phone else None,
+                    accessory=product if not is_phone else None,
+                    quantity=qty,
+                    unit_price=unit_price,
+                )
+            purchase.total = order_total(
+                [(item.quantity, item.unit_price) for item in purchase.items.all()],
+                birthday=is_birthday(request.user, today),
             )
-        purchase.total = sum(line[4] for line in lines)
-        purchase.save()
-        request.session['cart'] = {}
-        return redirect('purchase_detail', pk=purchase.pk)
-    total = sum(line[4] for line in lines)
-    return render(request, 'shop/checkout.html', {'lines': lines, 'total': total})
+            purchase.save()
+            request.session['cart'] = {}
+            return redirect('purchase_detail', pk=purchase.pk)
+    else:
+        form = CheckoutForm()
+        form.fields['discounted_accessory'].choices = accessory_choices
+
+    birthday = is_birthday(request.user, today)
+    total = order_total([(line[2], line[3]) for line in lines], birthday=birthday)
+    return render(request, 'shop/checkout.html', {
+        'form': form,
+        'lines': lines,
+        'has_phone': has_phone,
+        'birthday': birthday,
+        'total': total,
+    })
 
 
 def purchase_list(request):
@@ -100,8 +144,26 @@ def purchase_list(request):
 
 
 def purchase_detail(request, pk):
+    """Детали заказа: позиции с пояснением применённых скидок."""
     purchase = get_object_or_404(Purchase, pk=pk, customer=request.user)
-    return render(request, 'shop/purchase_detail.html', {'purchase': purchase})
+    rows = []
+    for item in purchase.items.all():
+        product = item.phone if item.phone is not None else item.accessory
+        note = ''
+        if item.unit_price < product.price:
+            note = ('−20%: модель старше 2 лет' if item.phone is not None
+                    else '−10%: аксессуар при покупке смартфона')
+        rows.append({
+            'item': item,
+            'catalog_price': product.price,
+            'line_total': item.quantity * item.unit_price,
+            'note': note,
+        })
+    return render(request, 'shop/purchase_detail.html', {
+        'purchase': purchase,
+        'rows': rows,
+        'birthday': is_birthday(purchase.customer, purchase.created_at.date()),
+    })
 
 
 # --- Регистрация -------------------------------------------------------------
