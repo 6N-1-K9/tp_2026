@@ -102,6 +102,11 @@ def checkout(request):
         form.fields['discounted_accessory'].choices = accessory_choices
         if form.is_valid():
             discounted_key = form.cleaned_data['discounted_accessory'] or None
+            if not has_phone:
+                # Правило «аксессуар при покупке телефона»: без смартфона
+                # в корзине скидки −10% не существует, даже если значение
+                # пришло в запросе вручную.
+                discounted_key = None
             purchase = Purchase.objects.create(customer=request.user, total=0)
             for key, product, qty, _price, _line_total in lines:
                 is_phone = isinstance(product, Phone)

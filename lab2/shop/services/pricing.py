@@ -49,7 +49,9 @@ def order_total(lines, birthday=False):
     Позиционные скидки уже учтены в ценах позиций, поэтому сначала просто
     суммируем позиции, затем при birthday=True вычитаем 5% за день рождения.
     """
-    total = sum(qty * price for qty, price in lines)
+    # Начальное значение Decimal('0') обязательно: sum() пустого списка
+    # вернула бы int, у которого нет quantize.
+    total = sum((qty * price for qty, price in lines), Decimal('0'))
     if birthday:
         total *= 1 - BIRTHDAY_DISCOUNT
     return total.quantize(CENT)
