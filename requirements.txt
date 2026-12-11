@@ -1,0 +1,5 @@
+# Общие зависимости всех лабораторных работ — одно окружение .venv в корне репозитория.
+# Установка: uv pip install -r requirements.txt --python .venv/bin/python
+-r lab2/requirements.txt
+-r lab3/requirements.txt
+-r lab4/requirements.txt

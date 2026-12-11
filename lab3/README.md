@@ -31,13 +31,11 @@
 ## Запуск
 
 Тесты требуют код проекта лабы 2 (`pythonpath = ../lab2` задан в `pytest.ini`).
-Окружение лабы 3 независимое (`lab3/.venv`):
+Используется общее окружение репозитория (`.venv` в корне):
 
 ```bash
-cd lab3
-uv venv .venv --python 3.14
-uv pip install -r requirements.txt --python .venv/bin/python
-.venv/bin/python -m pytest          # 10 passed
+source ../.venv/bin/activate   # из каталога lab3 (или активировать .venv из корня)
+python -m pytest               # 10 passed
 ```
 
 ## Результаты: тесты нашли реальный дефект

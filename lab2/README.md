@@ -23,7 +23,7 @@
 | Язык | Python 3.14 |
 | Фреймворк | Django 6.1 (MVC: Model — `models.py`, View — шаблоны, Controller — `views.py` + `urls.py`) |
 | БД | SQLite (через ORM Django; PostgreSQL не требуется) |
-| Окружение | `uv` (виртуальное окружение `.venv`) |
+| Окружение | `uv` (общее виртуальное окружение `.venv` в корне репозитория) |
 | Тесты | `django.test` (TestCase + тестовый клиент), запуск: `python manage.py test shop/tests/` |
 | Фикстуры | YAML (`shop/fixtures/products.yaml`) |
 
@@ -87,19 +87,29 @@ lab2/
 
 ## Запуск
 
+Окружение — общее для всех лаб, одно `.venv` в корне репозитория. Создаётся один раз
+(из корня репозитория):
+
 ```bash
+uv venv .venv --python 3.14
+uv pip install -r requirements.txt --python .venv/bin/python   # зависимости всех лаб
+```
+
+Перед работой окружение активируется (`source .venv/bin/activate` из корня),
+затем обычные команды:
+
+```bash
+source .venv/bin/activate           # из корня репозитория
 cd lab2
-uv venv .venv --python 3.14          # создать окружение (один раз)
-uv pip install -r requirements.txt --python .venv/bin/python
-.venv/bin/python manage.py migrate
-.venv/bin/python manage.py loaddata products.yaml   # демо-товары
-.venv/bin/python manage.py runserver  # http://127.0.0.1:8000
+python manage.py migrate
+python manage.py loaddata products.yaml   # демо-товары
+python manage.py runserver  # http://127.0.0.1:8000
 ```
 
 Тесты:
 
 ```bash
-.venv/bin/python manage.py test shop/tests/          # 43 теста, все зелёные
+python manage.py test shop/tests/          # 43 теста, все зелёные
 ```
 
 Как проверить скидки руками:

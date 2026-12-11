@@ -31,18 +31,19 @@ Database, NASA Open Data Portal). Задания выполнены на нём,
 
 ## Запуск
 
+Окружение — общее для всех лаб (`.venv` в корне репозитория, создаётся один раз,
+см. корневой `requirements.txt`). Из каталога `lab4`:
+
 ```bash
-cd lab4
-uv venv .venv --python 3.14
-uv pip install -r requirements.txt --python .venv/bin/python
-.venv/bin/jupyter lab lab4_pandas.ipynb     # или открыть в VS Code
+source ../.venv/bin/activate
+jupyter lab lab4_pandas.ipynb     # или открыть в VS Code, ядро .venv
 ```
 
 Перевыполнение тетрадей без интерфейса:
 
 ```bash
-.venv/bin/jupyter nbconvert --to notebook --execute --inplace lab4_numpy.ipynb
-.venv/bin/jupyter nbconvert --to notebook --execute --inplace lab4_pandas.ipynb
+jupyter nbconvert --to notebook --execute --inplace lab4_numpy.ipynb
+jupyter nbconvert --to notebook --execute --inplace lab4_pandas.ipynb
 ```
 
 ## Выводы

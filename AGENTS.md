@@ -44,11 +44,20 @@ tp_2026/
 ## Окружение
 
 ### Этот ПК (Linux)
-- Linux x64, bash. Системный Python **3.14** (`/usr/bin/python3`).
+- Linux x64, bash. Системный Python **3.14** (`/usr/bin/python3.14`).
 - `uv` установлен (`~/.local/bin/uv`) — управлять версиями Python и виртуальными
   окружениями через него (старые версии Python ставятся: `uv python install 3.10` и т.п.).
-- PostgreSQL **не установлен** (нужен для лабы 2 локально). Ruby / travis CLI не установлены.
+- **Окружение — одно общее на репозиторий**: `.venv` в корне (см. журнал решений,
+  2026-12-11). Создание: `uv venv .venv --python 3.14` +
+  `uv pip install -r requirements.txt --python .venv/bin/python` из корня
+  (корневой requirements.txt подключает requirements всех трёх лаб).
+  Перед работой: `source .venv/bin/activate` (прямой запуск по пути с `..`
+  типа `../.venv/bin/python` даёт RuntimeWarning от site — пользоваться активацией).
+- PostgreSQL **не установлен** (и не нужен: lab2 работает на SQLite).
+  Ruby / travis CLI не установлены.
 - Conda/pyenv нет.
+- VS Code: в корне репо `.vscode/` — интерпретатор `.venv`, launch.json с F5-отладкой
+  Django (runserver) и pytest, Testing-панель настроена на lab3.
 
 ### Ноутбук
 - Данные не зафиксированы — дополнить этот раздел при первой настройке.
@@ -82,7 +91,9 @@ view=функции Django, template=HTML; «контроллер» в терм�
 2. Поднять PostgreSQL, создать БД: `create database django_db owner postgres;`
 3. `export DATABASE_PASSWORD=<пароль postgres>` (методичка ошибочно пишет
    `$env:PYTHONPATH = "ps_password"` — в settings.py читается именно `DATABASE_PASSWORD`).
-4. `uv venv` + `uv pip install -r requirements.txt`.
+4. Общее окружение репозитория (один раз из корня): `uv venv .venv --python 3.14`
+   + `uv pip install -r requirements.txt --python .venv/bin/python`; далее
+   `source .venv/bin/activate`.
 5. `python manage.py makemigrations && python manage.py migrate`
 6. `python manage.py loaddata products.yaml`
 7. `python manage.py test shop/tests/` — добиться прохождения всех тестов.
@@ -180,16 +191,16 @@ view=функции Django, template=HTML; «контроллер» в терм�
 
 ## Лабораторная работа 3 — pytest
 
-**ВЫПОЛНЕНА 2026-12-11** в `lab3/` (pytest 9.2 + pytest-django 4.14, независимое
-окружение `lab3/.venv`; `pytest.ini` держит `DJANGO_SETTINGS_MODULE=smartshop.settings`
+**ВЫПОЛНЕНА 2026-12-11** в `lab3/` (pytest 9.2 + pytest-django 4.14, окружение —
+общее `.venv` в корне репо; `pytest.ini` держит `DJANGO_SETTINGS_MODULE=smartshop.settings`
 и `pythonpath=../lab2`). 8 осмысленных тестов (`lab3/test_key_mechanisms.py`,
 параметризация → 10 проверок) **ключевых механизмов** проекта лабы 2, по требованию
 пользователя «не в формате сумма складывает»: точный стакинг трёх скидок (Decimal до
 копейки), серверная валидация поддельной скидки −10%, граница «старого флагмана»,
 день рождения 29.02 с моком `shop.views.date`, изоляция сессий корзин + выживание
 при логине, ownership заказов (404 чужим), консистентность «корзина → заказ» (XOR FK,
-без дублей), хеширование пароля. Запуск: `cd lab3 && .venv/bin/python -m pytest`
-(10 passed). Регрессия lab2 после правок: 43 OK.
+без дублей), хеширование пароля. Запуск: `cd lab3`, активировать общее `.venv`,
+`python -m pytest` (10 passed). Регрессия lab2 после правок: 43 OK.
 
 **Тесты нашли реальный дефект lab2**: `/purchases/` без `@login_required` — аноним
 получал пустую страницу вместо редиректа на логин. Исправлено в `lab2/shop/views.py`
@@ -211,9 +222,9 @@ view=функции Django, template=HTML; «контроллер» в терм�
   адаптированы по смыслу; вариант 3 → задание 2.3 (Fell, <1 кг, класс L5 → 22 шт.) и
   утверждение 4.3 (тяжелее метеорит → выше доля Fell; проверено квартилями: 0,12% → 8,32%).
   Найдены: пропуски в 5 столбцах, логнормальная масса (медиана 32,6 г vs среднее 13 278 г),
-  опечатки годов (301, 601, 2101, 2501). Окружение: uv venv `lab4/.venv` (numpy 2.5.5,
-  pandas 3.1.2, matplotlib 3.11.2, jupyterlab 4.6.7); перевыполнение тетрадей —
-  `jupyter nbconvert --execute`. Сборка/правки тетрадей — программно через nbformat
+  опечатки годов (301, 601, 2101, 2501). Окружение: общий uv venv `.venv` в корне репо
+  (numpy 2.5.5, pandas 3.1.2, matplotlib 3.11.2, jupyterlab 4.6.7); перевыполнение
+  тетрадей — `jupyter nbconvert --execute`. Сборка/правки тетрадей — программно через nbformat
   (билдеры временные, в репо не хранятся).
 
 ### Часть 1 — NumPy (`docs/lab4_TP_NumPy_Tasks.pdf`)
@@ -261,6 +272,7 @@ Age, Siblings/Spouses Aboard, Parents/Children Aboard, Fare). 10 заданий,
 | 2026-12-11 | Лаба 4: вариант | **3** (назвал пользователь): NumPy-выражения 3, Pandas задания 2.3 и 4.3 |
 | 2026-12-11 | Лаба 3: указания пользователя | 5–8 значимых тестов, «не сумма складывает» — ключевые механизмы; выполнено: 8 тестов, найден и исправлен дефект lab2 |
 | 2026-12-11 | Один репо vs форк PTLab2 | Один репо, `lab2/` в подкаталоге; уточнить у преподавателя |
+| 2026-12-11 | Схема окружения | **Один общий uv-venv в корне репо** (`.venv` + корневой `requirements.txt` c `-r` на requirements всех лаб) вместо отдельного venv в каждой лабе; перед работой — `source .venv/bin/activate` |
 
 ## Конвенции
 
