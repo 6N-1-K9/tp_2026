@@ -1,0 +1,25 @@
+{% extends 'shop/base.html' %}
+{% block content %}
+<h1>Корзина</h1>
+{% if lines %}
+<table border="1">
+    <tr>
+        <th>Товар</th><th>Кол-во</th><th>Цена за шт.</th><th>Сумма</th><th></th>
+    </tr>
+    {% for key, product, qty, price, line_total in lines %}
+    <tr>
+        <td>{{ product }}</td>
+        <td>{{ qty }}</td>
+        <td>{{ price }} руб.</td>
+        <td>{{ line_total }} руб.</td>
+        <td><a href="{% url 'cart_remove' key %}">Удалить</a></td>
+    </tr>
+    {% endfor %}
+</table>
+<p><strong>Итого: {{ total }} руб.</strong></p>
+<p><a href="{% url 'checkout' %}">Оформить заказ</a></p>
+{% else %}
+<p>Корзина пуста. <a href="{% url 'phone_list' %}">Выберите смартфон</a> или
+    <a href="{% url 'accessory_list' %}">аксессуар</a>.</p>
+{% endif %}
+{% endblock %}

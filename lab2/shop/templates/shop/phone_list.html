@@ -1,0 +1,20 @@
+{% extends 'shop/base.html' %}
+{% block content %}
+<h1>Смартфоны</h1>
+<table border="1">
+    <tr>
+        <th>Бренд</th><th>Модель</th><th>ОЗУ</th><th>ПЗУ</th><th>Год выхода</th><th>Цена</th><th></th>
+    </tr>
+    {% for phone in phones %}
+    <tr>
+        <td>{{ phone.brand }}</td>
+        <td>{{ phone.model }}</td>
+        <td>{{ phone.ram_gb }} ГБ</td>
+        <td>{{ phone.storage_gb }} ГБ</td>
+        <td>{{ phone.release_year }}</td>
+        <td>{{ phone.price }} руб.</td>
+        <td><a href="{% url 'cart_add' 'phone' phone.pk %}">В корзину</a></td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}

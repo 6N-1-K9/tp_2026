@@ -1,0 +1,21 @@
+{% extends 'shop/base.html' %}
+{% block content %}
+<h1>Мои заказы</h1>
+{% if purchases %}
+<table border="1">
+    <tr>
+        <th>Заказ</th><th>Дата</th><th>Итого</th><th></th>
+    </tr>
+    {% for purchase in purchases %}
+    <tr>
+        <td>№{{ purchase.pk }}</td>
+        <td>{{ purchase.created_at }}</td>
+        <td>{{ purchase.total }} руб.</td>
+        <td><a href="{% url 'purchase_detail' purchase.pk %}">Подробнее</a></td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p>Заказов пока нет.</p>
+{% endif %}
+{% endblock %}

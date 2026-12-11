@@ -1,0 +1,17 @@
+{% extends 'shop/base.html' %}
+{% block content %}
+<h1>Аксессуары</h1>
+<table border="1">
+    <tr>
+        <th>Название</th><th>Тип</th><th>Цена</th><th></th>
+    </tr>
+    {% for accessory in accessories %}
+    <tr>
+        <td>{{ accessory.name }}</td>
+        <td>{{ accessory.type }}</td>
+        <td>{{ accessory.price }} руб.</td>
+        <td><a href="{% url 'cart_add' 'acc' accessory.pk %}">В корзину</a></td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}
